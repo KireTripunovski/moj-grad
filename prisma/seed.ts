@@ -63,12 +63,69 @@ async function main() {
     });
   }
 
+  await prisma.alert.deleteMany({ where: { cityId: skopje.id } });
+  await prisma.alert.createMany({
+    data: [
+      {
+        title: "Sample weather warning",
+        description: "Placeholder alert for testing the dashboard.",
+        severity: "WARNING",
+        category: "WEATHER",
+        cityId: skopje.id,
+      },
+      {
+        title: "Sample road works",
+        description: "Placeholder traffic notice in the city center.",
+        severity: "INFO",
+        category: "TRAFFIC",
+        cityId: skopje.id,
+      },
+    ],
+  });
+
+  const services = [
+    {
+      slug: "emergency",
+      name: "Emergency (unified)",
+      category: "EMERGENCY" as const,
+      phone: "112",
+    },
+    {
+      slug: "police",
+      name: "Police",
+      category: "EMERGENCY" as const,
+      phone: "192",
+    },
+    {
+      slug: "fire",
+      name: "Fire department",
+      category: "EMERGENCY" as const,
+      phone: "193",
+    },
+    {
+      slug: "ambulance",
+      name: "Ambulance",
+      category: "HEALTH" as const,
+      phone: "194",
+    },
+  ];
+
+  for (const s of services) {
+    await prisma.service.upsert({
+      where: { cityId_slug: { cityId: skopje.id, slug: s.slug } },
+      update: {},
+      create: { ...s, cityId: skopje.id },
+    });
+  }
+
   console.log(
     "Seeded",
     cities.length,
-    "cities and",
+    "cities,",
     locations.length,
-    "locations",
+    "locations,",
+    services.length,
+    "services and 2 alerts",
   );
 }
 
