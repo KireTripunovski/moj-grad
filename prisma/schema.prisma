@@ -6,3 +6,139 @@ generator client {
 datasource db {
   provider = "postgresql"
 }
+enum LocationType {
+  CLUB
+  ART
+  FOOD
+}
+
+model City {
+  id        String     @id @default(cuid())
+  name      String
+  slug      String     @unique
+  country   String
+  latitude  Float
+  longitude Float
+  locations Location[]
+  alerts    Alert[]
+  services  Service[]
+  reports   Report[]
+  createdAt DateTime   @default(now())
+}
+
+model Location {
+  id          String       @id @default(cuid())
+  name        String
+  slug        String
+  description String?
+  type        LocationType
+  genres      String[]
+  address     String?
+  latitude    Float
+  longitude   Float
+  imageUrl    String?
+  cityId      String
+  city        City         @relation(fields: [cityId], references: [id], onDelete: Cascade)
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+
+  @@unique([cityId, slug])
+  @@index([cityId])
+  @@index([type])
+}
+enum AlertSeverity {
+  INFO
+  WARNING
+  CRITICAL
+}
+
+enum AlertCategory {
+  WEATHER
+  TRAFFIC
+  UTILITIES
+  AIR_QUALITY
+  SAFETY
+  OTHER
+}
+
+model Alert {
+  id          String        @id @default(cuid())
+  title       String
+  description String
+  severity    AlertSeverity @default(INFO)
+  category    AlertCategory @default(OTHER)
+  source      String?
+  sourceUrl   String?
+  startsAt    DateTime?
+  endsAt      DateTime?
+  cityId      String
+  city        City          @relation(fields: [cityId], references: [id], onDelete: Cascade)
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+
+  @@index([cityId])
+  @@index([severity])
+}
+
+enum ServiceCategory {
+  EMERGENCY
+  HEALTH
+  GOVERNMENT
+  TRANSPORT
+  UTILITIES
+  OTHER
+}
+
+model Service {
+  id          String          @id @default(cuid())
+  name        String
+  slug        String
+  category    ServiceCategory
+  description String?
+  phone       String?
+  website     String?
+  address     String?
+  latitude    Float?
+  longitude   Float?
+  cityId      String
+  city        City            @relation(fields: [cityId], references: [id], onDelete: Cascade)
+  createdAt   DateTime        @default(now())
+  updatedAt   DateTime        @updatedAt
+
+  @@unique([cityId, slug])
+  @@index([cityId])
+  @@index([category])
+}
+
+enum ReportCategory {
+  ROAD
+  WASTE
+  LIGHTING
+  WATER
+  SAFETY
+  OTHER
+}
+
+enum ReportStatus {
+  PENDING
+  APPROVED
+  REJECTED
+  RESOLVED
+}
+
+model Report {
+  id          String         @id @default(cuid())
+  title       String
+  description String
+  category    ReportCategory @default(OTHER)
+  status      ReportStatus   @default(PENDING)
+  latitude    Float?
+  longitude   Float?
+  cityId      String
+  city        City           @relation(fields: [cityId], references: [id], onDelete: Cascade)
+  createdAt   DateTime       @default(now())
+  updatedAt   DateTime       @updatedAt
+
+  @@index([cityId])
+  @@index([status])
+}
