@@ -2,7 +2,7 @@ import { Suspense } from "react";
 import { connection } from "next/server";
 import { prisma } from "@/lib/prisma";
 import CityPicker from "@/components/CityPicker";
-
+import MapLoader from "@/components/MapLoader";
 type SearchParams = Promise<{ city?: string }>;
 
 export default function Home({ searchParams }: { searchParams: SearchParams }) {
@@ -52,7 +52,18 @@ async function Dashboard({ searchParams }: { searchParams: SearchParams }) {
           current={city.slug}
         />
       </header>
-
+      <section>
+        <MapLoader
+          center={[city.latitude, city.longitude]}
+          locations={locations.map((l) => ({
+            id: l.id,
+            name: l.name,
+            type: l.type,
+            latitude: l.latitude,
+            longitude: l.longitude,
+          }))}
+        />
+      </section>
       <section>
         <h2 className="mb-3 text-lg font-semibold">Alerts in {city.name}</h2>
         {alerts.length === 0 ? (

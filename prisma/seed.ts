@@ -24,65 +24,6 @@ async function main() {
     where: { slug: "skopje" },
   });
 
-  // Placeholder data only, replaced with real data in roadmap step 4
-  const locations = [
-    {
-      slug: "sample-club",
-      name: "Sample Club",
-      type: "CLUB" as const,
-      genres: ["techno"],
-      description: "Placeholder club for testing the map and cards.",
-      latitude: 41.9961,
-      longitude: 21.4316,
-    },
-    {
-      slug: "sample-gallery",
-      name: "Sample Gallery",
-      type: "ART" as const,
-      genres: ["gallery"],
-      description: "Placeholder gallery near the Old Bazaar.",
-      latitude: 41.9966,
-      longitude: 21.4361,
-    },
-    {
-      slug: "sample-restaurant",
-      name: "Sample Restaurant",
-      type: "FOOD" as const,
-      genres: ["traditional"],
-      description: "Placeholder restaurant in the city center.",
-      latitude: 41.993,
-      longitude: 21.42,
-    },
-  ];
-
-  for (const loc of locations) {
-    await prisma.location.upsert({
-      where: { cityId_slug: { cityId: skopje.id, slug: loc.slug } },
-      update: {},
-      create: { ...loc, cityId: skopje.id },
-    });
-  }
-
-  await prisma.alert.deleteMany({ where: { cityId: skopje.id } });
-  await prisma.alert.createMany({
-    data: [
-      {
-        title: "Sample weather warning",
-        description: "Placeholder alert for testing the dashboard.",
-        severity: "WARNING",
-        category: "WEATHER",
-        cityId: skopje.id,
-      },
-      {
-        title: "Sample road works",
-        description: "Placeholder traffic notice in the city center.",
-        severity: "INFO",
-        category: "TRAFFIC",
-        cityId: skopje.id,
-      },
-    ],
-  });
-
   const services = [
     {
       slug: "emergency",
@@ -121,11 +62,9 @@ async function main() {
   console.log(
     "Seeded",
     cities.length,
-    "cities,",
-    locations.length,
-    "locations,",
+    "cities and",
     services.length,
-    "services and 2 alerts",
+    "services",
   );
 }
 
